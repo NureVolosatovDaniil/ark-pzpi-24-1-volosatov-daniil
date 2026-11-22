@@ -216,6 +216,35 @@ class ApiSecurityTests extends ApiTestSupport {
                 .andExpect(content().string(not(containsString("private connection details"))));
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"/health", "/api/v1/auth/me"})
+    void unsupportedResponseMediaTypeIsNotAnInternalServerError(String path) throws Exception {
+        mvc.perform(get(path).with(user(adminId.toString())).accept("application/xml"))
+                .andExpect(status().isNotAcceptable())
+                .andExpect(content().contentTypeCompatibleWith("application/problem+json"))
+                .andExpect(jsonPath("$.code").value("NOT_ACCEPTABLE"));
+    }
+
+    @Test
+    void databaseConstraintFailureDoesNotExposeSqlDetails() throws Exception {
+        when(buildings.findAll(any(Specification.class), any(Pageable.class)))
+                .thenThrow(new org.springframework.dao.DataIntegrityViolationException("private SQL details"));
+
+        mvc.perform(get("/api/v1/buildings").with(user(adminId.toString())))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("DATA_CONFLICT"))
+                .andExpect(content().string(not(containsString("private SQL details"))));
+    }
+
+    @Test
+    void transactionFailureDoesNotExposeInternalDetails() throws Exception {
+        when(buildings.findAll(any(Specification.class), any(Pageable.class)))
+                .thenThrow(new org.springframework.transaction.UnexpectedRollbackException("private transaction details"));
+
+        mvc.perform(get("/api/v1/buildings").with(user(adminId.toString())))
+                .andExpect(status().isInternalServerError()).andExpect(jsonPath("$.code").value("INTERNAL_ERROR"))
+                .andExpect(content().string(not(containsString("private transaction details"))));
+    }
+
     private User account(UUID id, UserRole role) {
         User user = new User("Synthetic", id + "@example.invalid", HASH, role, "ACTIVE");
         ReflectionTestUtils.setField(user, "userId", id);

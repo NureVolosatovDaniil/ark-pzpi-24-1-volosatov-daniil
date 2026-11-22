@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.web.HttpMediaTypeNotAcceptableException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -63,6 +64,11 @@ public class ApiExceptionHandler {
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     ProblemDetail method(HttpServletRequest request) {
         return problems.create(HttpStatus.METHOD_NOT_ALLOWED, "METHOD_NOT_ALLOWED", request.getRequestURI(), request.getLocale());
+    }
+
+    @ExceptionHandler(HttpMediaTypeNotAcceptableException.class)
+    ProblemDetail notAcceptable(HttpServletRequest request) {
+        return problems.create(HttpStatus.NOT_ACCEPTABLE, "NOT_ACCEPTABLE", request.getRequestURI(), request.getLocale());
     }
 
     @ExceptionHandler(HttpMediaTypeNotSupportedException.class)

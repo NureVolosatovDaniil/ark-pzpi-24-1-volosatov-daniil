@@ -61,6 +61,7 @@ public class AccessService {
     }
 
     public void building(UUID id) {
+        // Hide inaccessible resources with the same response as resources that do not exist.
         if (current().getUserRole() != UserRole.ADMINISTRATOR && !buildingIds().contains(id))
             throw ApiException.notFound();
     }
@@ -95,7 +96,10 @@ public class AccessService {
 
     public void work(WorkOrder work) {
         building(work.getIncident().getZone().getBuilding().getBuildingId());
-        if (current().getUserRole() == UserRole.TECHNICIAN
-                && !work.getUser().getUserId().equals(current().getUserId())) throw ApiException.notFound();
+        User actor = current();
+        if (actor.getUserRole() == UserRole.TECHNICIAN
+                && !work.getUser().getUserId().equals(actor.getUserId())) {
+            throw ApiException.notFound();
+        }
     }
 }

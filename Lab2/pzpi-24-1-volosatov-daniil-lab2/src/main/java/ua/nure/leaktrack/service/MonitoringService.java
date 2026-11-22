@@ -3,7 +3,9 @@ package ua.nure.leaktrack.service;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Objects;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -41,9 +43,9 @@ public class MonitoringService {
     private final AccessService access;
     private final ApiMapper mapper;
     private final EntityManager em;
-    private final java.time.Clock clock;
+    private final Clock clock;
     public MonitoringService(DeviceRepository devices, ZoneRepository zones, DetectionRuleRepository rules,
-                             SensorReadingRepository readings, AccessService access, ApiMapper mapper, EntityManager em, java.time.Clock clock) {
+                             SensorReadingRepository readings, AccessService access, ApiMapper mapper, EntityManager em, Clock clock) {
         this.devices = devices;
         this.zones = zones;
         this.rules = rules;
@@ -121,7 +123,8 @@ public class MonitoringService {
         // Serialize retries and last-seen updates for this device before checking its unique event key.
         Device device = em.find(Device.class, deviceId, LockModeType.PESSIMISTIC_WRITE);
         if (device == null) throw ApiException.notFound();
-        Instant measuredAt = request.measuredAt().truncatedTo(java.time.temporal.ChronoUnit.MICROS);
+        // Compare retries at PostgreSQL timestamp precision; decimal scale does not change a measurement.
+        Instant measuredAt = request.measuredAt().truncatedTo(ChronoUnit.MICROS);
         var existing = readings.findByDevice_DeviceIdAndEventIdentifier(deviceId, request.eventIdentifier());
         if (existing.isPresent()) {
             SensorReading value = existing.get();
@@ -159,5 +162,7 @@ public class MonitoringService {
         access.building(device.getZone().getBuilding().getBuildingId());
         return device;
     }
-    private boolean same(BigDecimal a, BigDecimal b) { return a == null ? b == null : b != null && a.compareTo(b) == 0; }
+    private boolean same(BigDecimal first, BigDecimal second) {
+        return first == null ? second == null : second != null && first.compareTo(second) == 0;
+    }
 }

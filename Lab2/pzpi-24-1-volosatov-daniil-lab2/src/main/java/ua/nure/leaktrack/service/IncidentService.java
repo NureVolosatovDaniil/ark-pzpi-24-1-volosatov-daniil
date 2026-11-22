@@ -100,6 +100,7 @@ public class IncidentService {
         return PageResponse.of(history.findAll(eq("incident.incidentId", id),
                 page(page, size, "historyChangedAt", "historyId", false)).map(mapper::history));
     }
+    /** Records a state change and its actor in the caller's transaction, with the incident already locked. */
     @Transactional
     public void transition(Incident incident, String next) {
         access.require(DISPATCHER, TECHNICIAN);
