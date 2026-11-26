@@ -1,0 +1,197 @@
+﻿Міністерство освіти і науки України
+Харківський національний університет радіоелектроніки
+
+Кафедра ПІ
+
+
+ЗВІТ
+ДО ЛАБОРАТОРНОЇ РОБОТИ №2
+з дисципліни “Аналіз та рефакторінг коду”
+Тема: «Програмна система виявлення протікання та супроводу усунення витоку води (LeakTrack)»
+
+
+Виконав 	
+здобувач гр. ПЗПІ-24-1	Волосатов Д.М.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Харків, 2026 р.
+     Мета роботи: 
+     Розробити архітектуру серверної частини програмної системи LeakTrack, спроєктувати та реалізувати реляційну базу даних, налаштувати об’єктнореляційне відображення, створити прикладний програмний інтерфейс REST та перевірити його взаємодію з клієнтами й PostgreSQL.
+     Хід роботи: 
+1. Розроблення архітектури програмної системи
+     LeakTrack – це програмна система виявлення протікання та супроводу усунення витоку води. Серверна частина реалізована мовою Java 21 на Spring Boot 4.1.2. Для HTTP-запитів використано Spring Web MVC, для збереження даних – PostgreSQL, Spring Data JPA та Hibernate. Побудова застосунку є багатошаровою: контролери приймають запити, об’єкти DTO описують передані дані, сервіси реалізують перевірки та транзакції, репозиторії забезпечують доступ до сутностей.
+     Обрана архітектура відокремлює HTTP-взаємодію від операцій збереження. Наприклад, під час створення будинку контролер перевіряє DTO, сервіс перевіряє роль ADMINISTRATOR і виконує транзакцію, репозиторій зберігає сутність, а контролер повертає код 201 Created із заголовком Location. Це дозволяє окремо перевіряти правила доступу, оброблення запитів і відповідність моделі базі даних.
+     
+     Рисунок 1 – Архітектура програмної системи LeakTrack
+     
+     Оброблення типового запиту до захищеного ресурсу, що потребує доступ до бази даних, здійснюється за такою послідовністю: HTTP-запит -> Spring Security -> Spring MVC (маршрутизація, перетворення та валідація DTO) -> REST-контролер -> сервісний шар -> репозиторій Spring Data JPA -> Hibernate ORM -> JDBC-драйвер PostgreSQL -> PostgreSQL. Відповідь формується у зворотному напрямку та передається клієнту у форматі JSON.
+     Реалізовано сесійну автентифікацію, перевірку активності облікового запису та розмежування доступу за ролями RESIDENT, DISPATCHER, TECHNICIAN, ADMINISTRATOR. Адміністратор не отримує автоматично права диспетчера на предметні дії.
+     
+     
+     Рисунок 2 – UML-діаграма прецедентів серверної частини
+     
+2. Проєктування бази даних
+     База даних складається з 14 таблиць, 84 стовпців і 18 зовнішніх ключів. Усі первинні ключі мають тип UUID. Основні сутності: building, zone, device, sensor_reading, detection_rule, incident, incident_status_history, resident_report, work_order, repair_record, user, user_building_access, subscription_plan, building_subscription. Таблиця user_building_access реалізує зв’язок між користувачами та будинками; work_order пов’язує інцидент із призначеним виконавцем, а repair_record зберігає окремі спроби ремонту.
+     
+     
+     Рисунок 3 – ER-діаграма даних LeakTrack
+     
+     Цілісність даних забезпечують обмеження PRIMARY KEY, FOREIGN KEY, NOT NULL, CHECK і UNIQUE. Зокрема, UNIQUE (device_id, event_identifier) не допускає повторення ідентифікатора події в межах одного пристрою, а UNIQUE (user_id, building_id) – дублювання доступу користувача до будинку. CHECK chk_user_role обмежує значення ролі чотирма визначеними типами.
+     
+     
+     Рисунок 4 – Фізична діаграма бази даних
+     
+     Лістинг 1 – Фрагмент SQL-скрипту створення таблиці показань
+     
+01  CREATE TABLE public.sensor_reading (
+02      reading_id uuid NOT NULL,
+03      event_identifier varchar(100) NOT NULL,
+04      measured_at timestamptz NOT NULL,
+05      leak_signal bool NULL,
+06      humidity numeric(6, 2) NULL,
+07      water_level numeric(10, 3) NULL,
+08      flow_rate numeric(10, 3) NULL,
+09      device_id uuid NOT NULL,
+10      CONSTRAINT sensor_reading_pkey PRIMARY KEY (reading_id),
+11      CONSTRAINT uq_device_event UNIQUE (device_id, event_identifier),
+12      CONSTRAINT fk_reading_device FOREIGN KEY (device_id)
+13          REFERENCES public.device(device_id)
+14  );
+     
+     Наведений фрагмент демонструє первинний ключ, зовнішній ключ до пристрою та унікальне обмеження.
+     
+3. Реалізація взаємодії з базою даних
+     Для 14 таблиць створено JPA-сутності та репозиторії. Зв’язки відображено переважно через @ManyToOne з лінивим завантаженням; для ключів використано UUID, для часових позначок – Instant, для дат – LocalDate, для десяткових значень – BigDecimal. Параметр spring.jpa.hibernate.ddl-auto=validate перевіряє відповідність схеми відображенням без автоматичного створення чи зміни таблиць. Окремі тести OrmMappingTests перевіряють відповідність метаданих Hibernate SQL-експорту за таблицями, стовпцями, ключами й обмеженнями.
+     
+     Лістинг 2 – Поля сутності UserBuildingAccess.java
+     
+01  @Id
+02  @GeneratedValue(strategy = GenerationType.UUID)
+03  @Column(name = "access_id", nullable = false)
+04  private UUID accessId;
+05  
+06  @ManyToOne(fetch = FetchType.LAZY, optional = false)
+07  @JoinColumn(name = "user_id", nullable = false,
+08          foreignKey = @ForeignKey(name = "fk_access_user"))
+09  private User user;
+10  
+11  @ManyToOne(fetch = FetchType.LAZY, optional = false)
+12  @JoinColumn(name = "building_id", nullable = false,
+13          foreignKey = @ForeignKey(name = "fk_access_building"))
+14  private Building building;
+     
+     У лістингу 2 показано об’єктне відображення проміжної таблиці доступу до будинків.
+     
+     Лістинг 3 – Метод SensorReadingRepository.java
+     
+01  public interface SensorReadingRepository extends
+02          JpaRepository<SensorReading, UUID>,
+03          JpaSpecificationExecutor<SensorReading> {
+04      Optional<SensorReading> findByDevice_DeviceIdAndEventIdentifier(
+05              UUID deviceId, String eventIdentifier);
+06  }
+     
+     Метод пошуку за пристроєм та ідентифікатором події використовується для перевірки повторного надходження показань. JpaRepository надає базові операції збереження та читання, а JpaSpecificationExecutor – механізм фільтрації.
+     
+     Лістинг 4 – Метод WorkOrderService.record()
+     
+01  @Transactional
+02  public RepairRecordResponse record(CreateRepairRecordRequest request) {
+03      User technician = access.require(TECHNICIAN);
+04      WorkOrder work = visible(request.workOrderId());
+05      Incident incident = incidents.lock(work.getIncident().getIncidentId());
+06      em.refresh(work);
+07      if (!"IN_PROGRESS".equals(work.getWorkOrderStatus()) ||
+08              !"IN_PROGRESS".equals(incident.getIncidentStatus()))
+09          throw ApiException.conflict("WORK_NOT_IN_PROGRESS");
+10      RepairRecord repair = new RepairRecord(request.description().strip(),
+11              clock.instant(), work);
+12      repair.setUser(technician);
+13      work.setWorkOrderStatus("COMPLETED");
+14      incidents.transition(incident, "AWAITING_VERIFICATION");
+15      return mapper.repair(repairs.saveAndFlush(repair));
+16  }
+     
+     Операція у лістингу 4 виконується транзакційно: перевіряються роль техніка та поточні стани, блокується відповідний інцидент, створюється запис ремонту із зазначенням виконавця, змінюються стани наряду й інциденту. Песимістичне блокування зменшує ризик одночасного суперечливого оновлення. У схемі repair_record поле user_id є необов’язковим зовнішнім ключем; поле repair_verified_by зберігає UUID без зовнішнього ключа.
+     
+4. Розроблення прикладного програмного інтерфейсу
+     Реалізовано 55 операцій REST API за базовим шляхом /api/v1 та окремий публічний маршрут GET /health. Нижче наведено приклади маршрутів; повну специфікацію подано в додатку А. Для операцій зміни даних використовується CSRF-захист, а доступ до ресурсів додатково обмежується роллю та належністю до відповідного будинку.
+     
+     Таблиця 1 – Приклади реалізованих операцій REST API серверної частини
+МетодМаршрутПризначенняGET/healthПеревірка доступності сервера й БДPOST/api/v1/auth/loginВхід до системиGET/api/v1/buildingsОтримання будинківPOST/api/v1/buildingsСтворення будинківPOST/api/v1/devices/{id}/readingsЗбереження показаньPOST/api/v1/resident-reportsПовідомлення мешканцяPOST/api/v1/work-ordersПризначення роботиPOST/api/v1/repair-recordsРеєстрація ремонту     
+5. Реалізація взаємодії серверної частини з клієнтами
+     
+     Лістинг 5 – Метод SensorReadingController.create()
+     
+01  @PostMapping("/devices/{id}/readings")
+02  public ResponseEntity<SensorReadingResponse> create(
+03          @PathVariable UUID id,
+04          @Valid @RequestBody CreateSensorReadingRequest request) {
+05      var result = monitoring.ingest(id, request);
+06      return result.created()
+07              ? ResponseEntity.created(URI.create(
+08                      "/api/v1/sensor-readings/" + result.reading().id()))
+09                      .body(result.reading())
+10              : ResponseEntity.ok(result.reading());
+11  }
+     
+     Контролер перетворює JSON на DTO, запускає валідацію та передає запит сервісу. Нова подія повертає 201 Created, а ідентичний повтор – 200 OK. Повтор з іншим набором значень відхиляється зі статусом 409 Conflict.
+     Лістинг 6 – DTO CreateSensorReadingRequest.java
+     
+01  public record CreateSensorReadingRequest(
+02          @NotBlank @Size(max = 100) String eventIdentifier,
+03          @NotNull @PastOrPresent Instant measuredAt,
+04          Boolean leakSignal,
+05          @DecimalMin("0") @DecimalMax("100")
+06          @Digits(integer = 4, fraction = 2) BigDecimal humidity,
+07          @DecimalMin("0") @Digits(integer = 7, fraction = 3)
+08          BigDecimal waterLevel,
+09          @DecimalMin("0") @Digits(integer = 7, fraction = 3)
+10          BigDecimal flowRate) {
+11  }
+     
+     DTO визначає обов’язкові поля та числові обмеження. Додатково сервіс вимагає наявності хоча б одного вимірювання. Помилки валідації повертаються в узгодженому форматі ProblemDetail з переліком полів.
+     
+6. Тестування серверної частини
+     Перевірку програмної реалізації виконано з використанням Maven та JUnit у середовищі Spring Boot. Тестування спрямовано на перевірку коректності оброблення HTTP-запитів, механізмів автентифікації й авторизації, валідації переданих даних, оброблення помилок та взаємодії з рівнем збереження даних.
+     До перевірок належать сценарії успішного виконання запитів, відхилення некоректних даних, обмеження доступу відповідно до ролі користувача та правильність формування HTTP-статусів. Окремо передбачено інтеграційні перевірки взаємодії JPA-сутностей і REST API з PostgreSQL.
+
+
+ВИСНОВКИ
+     У ході лабораторної роботи №2 спроєктовано архітектуру серверної частини програмної системи LeakTrack, створено UML-діаграму прецедентів, ER-діаграму та діаграму фізичної структури бази даних. Реалізовано реляційну схему PostgreSQL із 14 таблицями та механізмами забезпечення цілісності даних.
+     Для доступу до даних використано Spring Data JPA та Hibernate; налаштовано перевірку відповідності відображень схемі бази даних. Створено REST API із 55 операціями за шляхом /api/v1 та окремим маршрутом перевірки стану сервера. Реалізовано сесійну автентифікацію, контроль доступу за ролями, валідацію запитів і узгоджене повернення HTTP-помилок.
+     
+     Посилання на відео: https://youtu.be/u_I9NKt4zfQ?si=z9a4ou2eJiXjpbHU 
+     
+
+     ДОДАТОК А
+     Позначення доступу: A – адміністратор, D – диспетчер, T – технік, R – мешканець, Auth – активний автентифікований користувач. Для ресурсів будинку застосовуються додаткові перевірки доступу; технік може мати доступ лише до призначених йому робіт, мешканець – до власних повідомлень. Для POST, PUT, PATCH і DELETE потрібен CSRF-токен. У таблиці наведено шляхи відносно /api/v1.
+     
+     Таблиця А.1 – Специфікація операцій REST API серверної частини
+Метод і шляхПризначенняДоступПараметриGET /auth/csrfОтримати CSRF-токенПублічнийБез тілаPOST /auth/loginУвійтиПублічний, потрібен CSRFLoginRequestGET /auth/meПоточний користувачAuthБез тілаPOST /auth/logoutЗавершити сесіюAuthБез тілаGET /usersСписок користувачівARole?, status?, pgGET /users/{id}Отримати користувачаAUUID
+
+Продовження таблиці А.1
+POST /usersСтворити користувачаACreateUserRequestPATCH /users/{id}Змінити дані користувачаAUpdateUserRequestPUT /users/{userId}/building-access/{buildingId}Надати доступAUUID у шляху, без тілаDELETE /users/{userId}/building-access/{buildingId}Відкликати доступAUUID у шляхуGET /buildings/{id}/techniciansАктивні техніки з доступом до будинкуA, DUUID, pgGET /buildingsДоступні будинкиAuthpgGET /buildings/{id}Отримати будинокAuth, перевірка доступуUUIDPOST /buildingsСтворити будинокABuildingRequestPUT /buildings/{id}Оновити будинокABuildingRequest     
+Продовження таблиці А.1
+GET /zonesСписок зонAuthbuildingId?, pgGET /zones/{id}Отримати зонуAuthUUIDPOST /zonesСтворити зонуACreateZoneRequestPUT /zones/{id}Змінити дані зониAUpdateZoneRequestGET /devicesСписок пристроївA, D, TbuildingId?, zoneId?, status?, pgGET /devices/{id}Отримати пристрійA, D, TUUIDPOST /devicesЗареєструвати пристрійACreateDeviceRequestPUT /devices/{id}Змінити дані пристроюAUpdateDeviceRequestPOST /devices/{id}/readingsЗберегти показання пристроюACreateSensorReadingRequestGET /devices/{id}/readingsОтримати показання пристроюA, D, Tfrom?, to?, pgGET /sensor-readings/{id}Отримати показанняA, D, TUUID
+Продовження таблиці А.1
+GET /detection-rulesОтримати список правилA, DbuildingId?, zoneId?, pgGET /detection-rules/{id}Отримати правилоA, DUUIDPOST /detection-rulesСтворити правилоACreateDetectionRuleRequestPUT /detection-rules/{id}Оновити правилоAUpdateDetectionRuleRequestGET /incidentsСписок інцидентівA, D, TbuildingId?, zoneId?, status?, from?, to?, pgGET /incidents/{id}Отримати інцидентA, D, TUUIDPOST /incidentsСтворити інцидентDCreateIncidentRequestPOST /incidents/{id}/confirmationПідтвердити інцидентDБез тілаGET /incidents/{id}/status-historyІсторія станівA, D, TUUID, pg     
+Продовження таблиці А.1
+GET /resident-reportsСписок повідомленьA, D, RbuildingId?, zoneId?, status?, incidentId?, from?, to?, pgGET /resident-reports/{id}Отримати повідомленняA, D, RUUIDPOST /resident-reportsСтворити повідомленняRCreateResidentReportRequestPOST /resident-reports/{id}/reviewПриєднати до інцидентуDReviewResidentReportRequestGET /work-ordersСписок нарядівA, D, TbuildingId?, incidentId?, technicianId?, status?, pgGET /work-orders/{id}Отримати нарядA, D, TUUIDPOST /work-ordersПризначити роботуDCreateWorkOrderRequestPATCH /work-orders/{id}/statusПочати виконання роботиПризначений ТUpdateWorkOrderStatusRequestGET /repair-recordsСписок спроб ремонтуA, D, TbuildingId?, incidentId?, workOrderId?, pg     
+Продовження таблиці А.1
+GET /repair-records/{id}Спроба ремонтуA, D, TUUIDPOST /repair-recordsЗаписати виконаний ремонтПризначений ТCreateRepairRecordRequestPOST /repair-records/{id}/verificationПеревірити результат ремонтуDVerifyRepairRequestGET /subscription-plansКаталог планівA, DpgPOST /subscription-plansСтворити планASubscriptionPlanRequestPUT /subscription-plans/{id}Оновити планASubscriptionPlanRequestGET /building-subscriptionsСписок підписокA, DbuildingId?, status?, pgGET /building-subscriptions/{id}Отримати підпискуA, DUUIDPOST /building-subscriptionsСтворити підпискуACreateBuildingSubscriptionRequestPUT /building-subscriptions/{id}Оновити підпискуAUpdateBuildingSubscriptionRequest
+2
+
+
