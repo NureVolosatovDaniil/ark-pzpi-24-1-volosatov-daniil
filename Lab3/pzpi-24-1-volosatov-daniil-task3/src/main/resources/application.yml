@@ -1,0 +1,63 @@
+spring:
+  application:
+    name: leaktrack
+  datasource:
+    url: ${LEAKTRACK_LAB3_DB_URL:jdbc:postgresql://localhost:5432/leaktrack_lab3_db?currentSchema=public&sslmode=disable&connectTimeout=3&socketTimeout=5}
+    username: ${LEAKTRACK_LAB3_DB_USERNAME}
+    password: ${LEAKTRACK_LAB3_DB_PASSWORD}
+    hikari:
+      connection-timeout: 3000
+      validation-timeout: 2000
+      maximum-pool-size: 5
+      minimum-idle: 1
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        default_schema: public
+        jdbc:
+          time_zone: UTC
+  sql:
+    init:
+      mode: never
+  jdbc:
+    template:
+      query-timeout: 3s
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+
+leaktrack:
+  verification-freshness: ${LEAKTRACK_VERIFICATION_FRESHNESS:5m}
+  postgres-bin: ${LEAKTRACK_POSTGRES_BIN:}
+  backup:
+    enabled: ${LEAKTRACK_BACKUP_ENABLED:false}
+    directory: ${LEAKTRACK_BACKUP_DIRECTORY:var/backups}
+    ssl-mode: ${LEAKTRACK_BACKUP_SSL_MODE:prefer}
+  recovery:
+    enabled: ${LEAKTRACK_RECOVERY_ENABLED:false}
+    url: ${LEAKTRACK_RECOVERY_DB_URL:}
+    username: ${LEAKTRACK_RECOVERY_DB_USERNAME:}
+    password: ${LEAKTRACK_RECOVERY_DB_PASSWORD:}
+  time-zone: ${LEAKTRACK_TIME_ZONE:UTC}
+  bootstrap-admin:
+    enabled: ${LEAKTRACK_BOOTSTRAP_ADMIN_ENABLED:false}
+    email: ${LEAKTRACK_BOOTSTRAP_ADMIN_EMAIL:}
+    password: ${LEAKTRACK_BOOTSTRAP_ADMIN_PASSWORD:}
+
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    session:
+      timeout: 30m
+      cookie:
+        http-only: true
+        same-site: lax
+        secure: ${LEAKTRACK_COOKIE_SECURE:false}
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+    include-exception: false

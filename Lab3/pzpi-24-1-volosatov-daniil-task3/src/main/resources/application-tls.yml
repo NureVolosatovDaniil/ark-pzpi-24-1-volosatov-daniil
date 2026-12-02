@@ -1,0 +1,13 @@
+server:
+  port: ${LEAKTRACK_TLS_PORT:8443}
+  ssl:
+    enabled: true
+    key-store: ${LEAKTRACK_TLS_KEY_STORE}
+    key-store-password: ${LEAKTRACK_TLS_KEY_STORE_PASSWORD}
+    key-store-type: PKCS12
+    key-alias: ${LEAKTRACK_TLS_KEY_ALIAS:leaktrack}
+    enabled-protocols: TLSv1.3,TLSv1.2
+  servlet:
+    session:
+      cookie:
+        secure: true
