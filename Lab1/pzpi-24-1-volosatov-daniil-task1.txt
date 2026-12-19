@@ -1,0 +1,195 @@
+﻿
+Vision and Scope Document
+for
+LeakTrack
+Version 1.0 approved
+Prepared by Daniil Volosatov
+Kharkiv National University of Radio Electronics
+12.10.2026
+Table of Contents
+
+Table of Contents	2
+Revision History	2
+1.	Business Requirements	3
+1.1.	Background	3
+1.2.	Business Opportunity	3
+1.3.	Business Objectives and Success Criteria	4
+1.4.	Customer or Market Needs	5
+1.5.	Business Risks	5
+2.	Vision of the Solution	6
+2.1.	Vision Statement	6
+2.2.	Major Features	7
+2.3.	Assumptions and Dependencies	8
+3.	Scope and Limitations	9
+3.1.	Scope of Initial Release	9
+3.2.	Scope of Subsequent Releases	10
+3.3.	Limitations and Exclusions	11
+4.	Business Context	12
+4.1.	Stakeholder Profiles	12
+4.2.	Project Priorities	13
+4.3.	Operating Environment	13
+
+
+
+
+
+Revision History
+
+
+NameDateReason For ChangesVersionDaniil Volosatov12.10.2026Initial document1.0
+1. Business Requirements
+1.1. Background
+     Water leaks in residential buildings can cause property damage, interrupt normal building operations, and increase water consumption. A leak may remain unnoticed until a resident discovers visible water or another sign of a problem. Even after detection, resolving the incident requires communication between residents, building managers, and maintenance technicians.
+     When sensor readings, resident reports, and maintenance records are stored separately, it can be difficult to determine whether several reports concern the same leak, whether a technician has been assigned, and whether the repair has been completed and checked. This creates a need for a shared record that connects detection with the subsequent repair process.
+     The proposed system will address this problem by organizing information around building zones and incidents. Sensors will provide test readings, while users will submit reports and record repair activities. This approach will allow the complete process to be demonstrated within the resources available for a student project.
+1.2. Business Opportunity
+     The intended customers are residential building associations and property-management companies that need to monitor possible water leaks and coordinate repairs. Residents and maintenance technicians will use the system, while the organization responsible for managing the building will pay for the service.
+     Existing products demonstrate different approaches to water-leak monitoring. AquaShield describes non-invasive pipe sensors, monitoring of water-use patterns, and identification of abnormal activity. Moen Flo monitors water usage, provides alerts about potential leaks, and supports automatic or remote water shutoff. According to Moen, it does not identify the exact location of a leak within a home.
+     The proposed system will connect monitoring events with resident reports, technician assignments, and repair confirmation. Its initial prototype will use virtual sensors and simple detection rules to demonstrate this workflow on a small building model.
+     The primary monetization strategy will be a monthly subscription for each managed building. A Basic plan will provide monitoring for a limited number of zones, resident reporting, incident management, and repair records. An extended plan will offer a higher zone limit, response-time summaries, and data export. Residents and technicians associated with a subscribed building will use the relevant features without separate subscription fees.
+     Additional revenue may come from initial configuration, data migration, and technical support. Subscription prices will be determined after evaluating operating costs and feedback from potential customers.
+1.3. Business Objectives and Success Criteria
+     The following objectives define measurable targets for evaluating the prototype and its proposed business model.
+     
+- Demonstrate the subscription offering. The prototype must support two configurable plans with different zone limits and clearly defined features. Acceptance tests must confirm that each plan permits its included functions and prevents the addition of zones beyond its limit.
+- Demonstrate subscription administration. An administrator must be able to assign a plan to a building and record its subscription status and validity period. Tests must confirm that expiration prevents adding new monitored zones without blocking access to existing records or completion of active repairs.
+- Provide a complete maintenance workflow. All predefined acceptance scenarios must pass for incident review, technician assignment, repair recording, and final confirmation. Every closed incident must contain a repair record, responsible users, and timestamps for the main actions.
+- Support evaluation of the service’s operational value. The system must provide incident history and response-time summaries for a selected period. Tests must confirm that the summaries agree with the underlying incident records. These capabilities will help potential customers assess the value of the paid service.
+- Establish a basis for sustainable pricing. Before proposing commercial prices, prepare a cost estimate covering hosting, storage, backups, and support. Calculate the number of subscribed buildings needed to cover the estimated monthly operating costs under explicitly stated assumptions.
+     
+     The prototype will use virtual sensors and simulated data. Revenue forecasts and claims of reduced water losses will require validation through customer feedback and a real-world pilot. Success will depend on a controlled development scope, reliable incident handling, understandable subscription plans, and the perceived value of the service.
+1.4. Customer or Market Needs
+     CN-01 – Awareness of possible leaks. Residents and building managers need timely information about possible leaks and the affected building zone. 
+     CN-02 – Accessible reporting. Residents need a simple way to report a suspected leak, describe the problem, and follow the progress of their report. 
+     CN-03 – A shared incident history. Building managers need to view related sensor events, resident reports, and maintenance activities together. 
+     CN-04 – Clear responsibility for repairs. Dispatchers need to assign work to technicians and identify who is responsible for the next action. 
+     CN-05 – Repair reporting and confirmation. Technicians need to record completed work, while an authorized person must verify the result before closing the incident. 
+     CN-06 – Maintenance oversight. Building managers need incident histories and response-time summaries to identify unresolved problems and assess maintenance performance. 
+     CN-07 – Transparent subscription plans. Paying organizations need to understand the features, zone limits, subscription period, and price associated with each plan. 
+     CN-08 – Shared access within a building. A subscribed organization needs to provide appropriate access to its residents, dispatchers, and technicians without requiring separate paid subscriptions for each user. 
+     CN-09 – Continuity of existing work. Organizations need continued access to their existing records and the ability to complete active repairs when a subscription expires. Restrictions on adding new zones must be clearly communicated. 
+     CN-10 – Appropriate access for each user group. Building managers and dispatchers need a web interface to oversee monitored zones, incidents, subscriptions, and repair progress. Residents and maintenance technicians need an Android application to submit reports, receive notifications, and view or update relevant repair information. 
+     CN-11 – Language and data protection. Users need Ukrainian and English interfaces, with access restricted according to their role and associated building. 
+     CN-12 – Acceptable responsiveness. Under the defined demonstration workload, ordinary information requests should complete within two seconds for at least 95% of requests. A qualifying sensor event should appear as an incident within five seconds after the server receives it. 
+1.5. Business Risks
+     BR-01 – Insufficient willingness to pay. Potential customers may not consider the service valuable enough to justify a subscription, limiting revenue.
+     Mitigation: Present the prototype and subscription plans to potential customers and collect feedback before setting commercial prices. 
+     BR-02 – Unsustainable operating costs. Hosting, storage, and support costs may exceed subscription revenue, making commercial operation financially unsustainable.
+     Mitigation: Estimate recurring costs, calculate the break-even number of subscriptions, and review pricing and plan limits before launch.
+     BR-03 – Competition from existing solutions. Customers may prefer established monitoring products or familiar reporting tools, reducing adoption.
+     Mitigation: Demonstrate the value of connecting leak events, resident reports, and repair records within one workflow.
+     BR-04 – Incorrect leak detection. False alarms or missed events may reduce user confidence and delay appropriate maintenance.
+     Mitigation: Test normal and abnormal readings, make detection thresholds configurable, and require human review before confirming an incident.
+     BR-05 – Disruption caused by subscription expiration. Restricting access during an active incident may interrupt repairs and damage customer trust.
+     Mitigation: Preserve access to existing records and allow active repairs to be completed while restricting the addition of new monitored zones.
+     BR-06 – Unauthorized access or data loss. Disclosure or loss of incident and customer records may seriously damage confidence in the service.
+     Mitigation: Apply role-based access, restrict access by building, minimize stored personal information, and test backup and recovery procedures.
+     BR-07 – Incomplete repair records. Users may fail to record completed work, reducing the reliability of maintenance histories and reports.
+     Mitigation: Keep reporting steps simple and require essential repair information before closing an incident. 
+2. Vision of the Solution
+2.1. Vision Statement
+     For residential building associations and property-management companies, the proposed system will provide an accessible way to identify possible water leaks, coordinate repairs, and maintain a reliable history of their resolution. By connecting monitoring data with resident reports and maintenance activities, it will help users understand what happened, who is responsible, and whether the problem has been resolved. A subscription-based model will support continued service development and operation.
+2.2. Major Features
+     MF-01 – Zone-based water monitoring. The system will organize monitored areas into building zones and associate sensor readings with their source and location.
+     MF-02 – Leak detection and incident creation. Configurable rules will identify readings that indicate a possible leak and create an incident for review. Related events will be collected within the incident history, while repeated delivery of the same event will not create duplicate records.
+     MF-03 – Resident reporting. Residents will be able to report suspected leaks and follow the progress of their reports. A dispatcher will review each report and either associate it with an existing incident or create a separate incident.
+     MF-04 – Repair coordination and confirmation. Dispatchers will review incidents, assign work orders to technicians, and track repair progress. Technicians will record completed work, and an authorized person will confirm the result before closing the incident. Changes in sensor readings alone will not automatically confirm a repair.
+     MF-05 – Incident history and maintenance summaries. The system will maintain connected records of sensor events, reports, assignments, and repairs. Building managers will be able to review unresolved incidents and response-time summaries.
+     MF-06 – Web interface for building management. Building managers and dispatchers will use a web interface to view monitored zones, review incidents, coordinate repairs, and view subscription information.
+     MF-07 – Android application for residents and technicians. Residents will use the application to submit reports and receive updates. Technicians will view assigned work, attach location photos, identify zones through QR codes, and prepare repair reports when temporarily offline.
+     MF-08 – IoT client and local operation. An IoT client will generate monitoring data, perform self-tests, and provide local logging and status indication. Temporary loss of server connectivity will not prevent local recording or indication of a possible leak.
+     MF-09 – Assisted event explanations. A language-model component will help explain monitoring events and prepare draft work orders from relevant incident data. Authorized users will review the generated text; the component will not independently confirm incidents or repairs.
+     MF-10 – Subscription plans. Basic and Extended plans will define the available features and monitored-zone limits for each building. The prototype will support manual subscription administration. Subscription expiration will preserve existing records and allow active repairs to be completed while preventing the addition of new monitored zones.
+     MF-11 – Administration and controlled access. Administrators will manage accounts, roles, zones, devices, and system settings. Access will depend on the user’s role and associated building. Administrative capabilities will include data export, import, and backup and recovery.
+     MF-12 – Bilingual interfaces. The web and mobile interfaces will support Ukrainian and English, allowing users to work in their preferred language.
+2.3. Assumptions and Dependencies
+     AD-01 – Prototype environment. The initial prototype will use a small building model, virtual sensors, and simulated data. Its evaluation will demonstrate software behavior rather than the physical accuracy or reliability of real sensors.
+     AD-02 – User responsibilities. Residents are expected to provide meaningful reports, technicians to record completed work, and dispatchers to review incidents and confirm repair results. The reliability of maintenance records depends on these activities.
+     AD-03 – Subscription customer. A residential building association or property-management company is assumed to purchase the subscription. Residents and technicians associated with that building will not require separate paid subscriptions.
+     AD-04 – Connectivity. Communication with the server depends on network availability. Temporary interruptions will be addressed through local IoT logging and offline mobile reports, followed by synchronization when connectivity returns.
+     AD-05 – Emulator capabilities. Development depends on suitable IoT and Android emulation tools. Features that an emulator cannot reproduce, including physical BLE communication, may use a clearly identified software simulation.
+     AD-06 – Shared application interface. The IoT, web, and mobile components will depend on a common server API and consistent definitions of zones, incidents, work orders, repairs, and subscription plans.
+     AD-07 – Language-model availability. Assisted explanations will depend on access to a suitable model and sufficient computing resources. If the model is unavailable, the core monitoring and repair workflow must remain operational.
+     AD-08 – Subscription demonstration. Subscription plans and validity periods will be managed manually in the prototype. Automatic billing and real payment processing will depend on a payment-provider integration in a later release.
+     AD-09 – Commercial validation. Proposed prices and commercial expectations will depend on operating-cost estimates and feedback from potential paying customers. Validation of real leak detection will require a separate pilot with physical sensors.
+3. Scope and Limitations
+3.1. Scope of Initial Release
+     The initial release will include the server-side application and an emulated IoT client. It will demonstrate the complete incident and repair workflow through the API and an administrative interface.
+     IR-01 – Building zones and monitoring records. The server will maintain records of the demonstration building, its zones, registered devices, and sensor readings. Monitoring data will include leak signals, humidity, water level, and flow rate, associated with a device, zone, and measurement time.
+     IR-02 – Data validation and leak detection. The server will validate incoming readings and apply configurable detection rules. A qualifying event will create an incident or be linked to an existing active incident in the same zone. Repeated delivery of an event with the same identifier will not create duplicate records.
+     IR-03 – Resident reports. The API will support submitting suspected-leak reports and retrieving their status. A dispatcher will review reports and connect them to existing incidents or create separate incidents when appropriate.
+     IR-04 – Incident and repair workflow. Dispatchers will confirm or reject suspected incidents, assign work orders, and review repair results. Technicians will record completed work. Incidents will progress through New, Confirmed, In Progress, Awaiting Verification, and Closed states. Rejected incidents will retain a recorded reason. Unsuccessful repair verification will return an incident to In Progress.
+     IR-05 – Repair confirmation. Closing an incident will require a repair record and confirmation by an authorized dispatcher. For sensor-detected incidents, verification will also require fresh readings showing that the configured leak condition is no longer active. A change in readings alone will not automatically close an incident.
+     IR-06 – History and response-time summaries. The server will retain sensor events, reports, assignments, repair records, and status changes. It will calculate the time from incident creation to confirmation, work commencement, and closure where the corresponding timestamps are available.
+     IR-07 – Accounts and administration. The application will support resident, dispatcher, technician, and administrator roles. Administrators will manage accounts, zones, devices, detection settings, and subscription records. Administrative tools will support data export and import, backup and recovery, and configuration of secure connections and certificates.
+     IR-08 – Subscription demonstration. Two configurable plans will define available features and monitored-zone limits. Administrators will assign plans and maintain subscription validity periods manually. Expiration will prevent adding new monitored zones while preserving access to existing records and completion of active repairs.
+     IR-09 – Emulated IoT client. A custom application will represent the monitoring device and generate readings for normal operation, possible leaks, and communication interruptions. It will provide local logging, self-testing, and a visible status indicator within the emulated environment.
+     IR-10 – Operation during connectivity interruptions. The IoT client will continue local monitoring and retain a limited queue of readings when the server is unavailable. After connectivity returns, it will resend pending events using their original identifiers. Queue limits and handling of overflow will be documented.
+     IR-11 – Quality and access requirements. The initial release will use authenticated access, role-based permissions, and HTTPS communication. User-facing administrative messages will support Ukrainian and English. Under the agreed demonstration workload, at least 95% of ordinary information requests should complete within two seconds, and qualifying events should produce incidents within five seconds of server receipt.
+3.2. Scope of Subsequent Releases
+     SR-01 – Web client for building management. Building managers and dispatchers will receive a dedicated browser interface connected to the server API. It will display a schematic zone map, monitoring readings, incident history, resident reports, work orders, repair progress, and subscription information. Users will be able to filter records and perform actions permitted by their roles.
+     SR-02 – Android application for residents and technicians. Residents will submit suspected-leak reports and follow their progress. Technicians will view assigned work orders, record repairs, attach location photos, and identify zones using QR codes. The application will support Ukrainian and English and will be demonstrated using an Android emulator.
+     SR-03 – Mobile notifications and offline reports. The Android application will notify users about relevant incidents and assignment changes. Reports prepared without connectivity will be stored locally and synchronized when access returns, with duplicate submissions prevented. The notification delivery mechanism will be selected according to the available demonstration environment.
+     SR-04 – Simulated BLE self-test. The mobile application will demonstrate requesting an IoT self-test and displaying its result through a simulated BLE interaction. Physical BLE communication will require separate testing with compatible equipment.
+     SR-05 – Assisted explanations and work-order drafts. A language-model component will generate explanations of monitoring events and draft work orders from relevant incident information. A dispatcher will review generated content before use. Model unavailability will not block monitoring, reporting, or repairs.
+     SR-06 – Commercial extensions. Possible later development will include automatic billing, payment-provider integration, and management of multiple buildings. These extensions will require separate evaluation of security, operating costs, and data isolation.
+3.3. Limitations and Exclusions
+     LE-01 – Simulated monitoring environment. The prototype will use virtual sensors and synthetic readings. Its tests will establish software behavior, not the accuracy or reliability of physical leak detection.
+     LE-02 – Limited demonstration scale. The initial release will operate on one small building model with a limited number of zones and users. It will not establish performance or reliability for large property portfolios.
+     LE-03 – No automatic water shutoff. The system will identify possible leaks and support repair coordination. It will not operate valves or independently control a physical water supply.
+     LE-04 – Zone-level identification. Incidents will be associated with configured zones. The system will not determine the exact damaged pipe segment or model the building’s hydraulic network.
+     LE-05 – Simple detection rules. The prototype will use configurable rules rather than training a predictive model of water consumption or pipe failure.
+     LE-06 – Human verification. Authorized users will remain responsible for confirming incidents, recording repairs, and approving closure. Sensor changes and generated explanations will not replace these decisions.
+     LE-07 – Manual subscription administration. The initial release will demonstrate plans and subscription validity without real payments, automatic renewals, invoicing, or refunds.
+     LE-08 – Limited offline operation. Local queues will support temporary interruptions within documented storage limits. Continuous remote monitoring and immediate notification delivery cannot be guaranteed while connectivity is unavailable.
+     LE-09 – No external maintenance-service integration. Integration with municipal utilities, insurance companies, contractor marketplaces, and external repair-management platforms is outside the planned scope.
+4. Business Context
+     LeakTrack is a software system for water-leak monitoring and repair coordination in residential buildings. Its intended customers are residential building associations and property-management companies. The initial prototype will demonstrate the main workflows using virtual sensors and simulated data.
+     Building managers, dispatchers, residents, and maintenance technicians represent the intended stakeholder groups. Their expected attitudes and needs are planning assumptions to be validated through feedback.
+     The main development priorities are a manageable scope, correct incident handling, and completion within the agreed schedule. The prototype will demonstrate the proposed subscription model through manual administration.
+4.1. Stakeholder Profiles
+
+StakeholderMajor Value
+Attitudes
+Major Interests
+ConstraintsResidential building associations and property-management companiesCentralized maintenance oversight and traceable repair recordsInterested if operational benefits justify the subscription costSubscription plans, incident history, maintenance summariesLimited budgets; benefits require validation before commercial adoptionBuilding managers and dispatchersClear responsibilities and less fragmented informationExpect a straightforward web interfaceZone overview, incident review, work assignments, repair confirmationLimited time for administrative workResidentsConvenient reporting and visibility of progressExpect simple reporting and relevant updatesAndroid application, report status, notificationsVarying technical skills and network availabilityMaintenance techniciansClear work orders and convenient repair reportingExpect minimal reporting effortAssigned tasks, photos, QR identification, offline reportsTime pressure and temporary connectivity interruptionsSystem administratorControlled access and recoverable dataPrioritizes reliable administrationAccounts, devices, settings, subscriptions, backupsResponsibility for credentials and data protectionDeveloperA maintainable and demonstrable systemPrioritizes achievable implementation and reliable operationUnderstandable code, component integration, testing, documentationOne developer and limited development time
+4.2. Project Priorities
+     The principal priority is a working monitoring and repair process with reliable access controls and consistent records. Dedicated client applications and advanced capabilities will follow the initial server and IoT release.
+     The proposed initial-release target is eight weeks from the agreed implementation start date. This period covers requirements refinement, database and API development, business logic, administration, IoT integration, and acceptance testing. Subsequent releases will be scheduled separately.
+
+DimensionDriver
+(state objective)Constraint
+(state limits)Degree of Freedom
+(state allowable range)ScheduleComplete the initial release within the proposed eight-week periodAgreed delivery deadline and available development timeReorder tasks and defer subsequent-release featuresFeaturesComplete the server and IoT monitoring, reporting, repair, and subscription workflowsOne small building model in the initial releaseSimplify presentation and defer dedicated clients, assisted explanations, and automatic billingQualityPass all mandatory initial-release acceptance scenariosAccess control, valid state transitions, duplicate prevention, and recovery are essentialOptimization beyond the defined demonstration workload may be deferredStaffProduce a system that one developer can implement and maintainOne developer performs implementation, testing, and documentationUse established libraries and development toolsCostUse available computing resources and virtual sensorsNo dedicated monitoring hardware or mandatory paid serviceLocal deployment and selection of freely available tools
+4.3. Operating Environment
+     The initial prototype will run on a development computer hosting the server, database, and IoT emulator. It will represent one residential building with three monitored zones. Readings from virtual devices and test reports will be combined in a central database.
+     The demonstration assumes users associated with the same building and one configured local time zone. Later releases will provide browser access for building managers and dispatchers and an Android application for residents and technicians.
+
+ComponentTechnologies and ToolsPurposeServer and APIJava, Spring Boot, Spring WebBusiness logic and communication with clientsAuthentication and authorizationSpring SecurityAccount authentication and role-based accessDatabasePostgreSQL, Spring Data JPAStorage of monitoring, incident, repair, and subscription recordsIoT clientC++ and an ESP32 emulation environmentVirtual readings, local logging, status indication, and self-testsWeb clientHTML, CSS, JavaScriptManagement interface communicating through the APIAndroid clientKotlin, Android Studio, Android EmulatorResident reporting and technician workflowsMobile local storageRoom and WorkManagerOffline report storage and scheduled synchronizationAssisted explanationsOllama and a suitable local language modelEvent explanations and draft work ordersTestingJUnit and Spring Boot testing toolsVerification of business rules and API behaviorDevelopment and version controlIntelliJ IDEA, Git, GitHubImplementation, version history, and project documentation
+     Supported dependency versions will be recorded when implementation begins. Communication with the server will use HTTPS. The demonstration environment will use a development certificate configured as trusted by its clients.
+     
+     Availability and Reliability: The prototype will be available during development, testing, and scheduled demonstrations. Short interruptions are acceptable. The IoT client will continue local logging during temporary connection loss and resend retained events when connectivity returns. The Android application will subsequently provide synchronization for offline reports.
+     
+     Performance: The demonstration workload will include three virtual devices submitting readings every five seconds and up to ten simultaneous users. At least 95% of ordinary information requests should complete within two seconds. A qualifying event should create or update an incident within five seconds after server receipt. These targets will be verified during testing. 
+     
+     Data Integrity and Recovery: Unique event identifiers will prevent duplicate processing. The server will validate incident transitions and retain the responsible user and time of each significant action. Repair confirmation will follow the rules defined in Section 3.1. Backup creation and restoration will be tested.
+     
+     Access and Data Protection: Users will authenticate and receive permissions appropriate to their role and associated building. Devices will use separate credentials. Demonstrations will use synthetic personal information, and passwords and secret keys will be excluded from logs and the source repository.
+     
+     Language Support: User-facing interfaces will support Ukrainian and English. Initial display settings will use metric units and European date conventions. Time, number, and unit formatting will remain configurable to support internationalization.
+
+
+
+
+
+
+
+
+
+
+Copyright © 2026 by Daniil Volosatov. Permission is granted to use, modify, and distribute this document.
+
+Vision and Scope for LeakTrack		Page 2
+
+
+
