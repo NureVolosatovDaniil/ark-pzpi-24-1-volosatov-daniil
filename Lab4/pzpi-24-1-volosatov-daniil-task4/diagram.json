@@ -1,0 +1,313 @@
+{
+  "version": 1,
+  "author": "LeakTrack",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-esp32-devkit-v1",
+      "id": "esp",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "humidity",
+      "top": -120,
+      "left": -180,
+      "attrs": {
+        "value": "450"
+      }
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "level",
+      "top": 30,
+      "left": -180,
+      "attrs": {
+        "value": "0"
+      }
+    },
+    {
+      "type": "wokwi-slide-switch",
+      "id": "contact",
+      "top": -100,
+      "left": 100,
+      "attrs": {
+        "value": "1",
+        "bounce": "0"
+      }
+    },
+    {
+      "type": "wokwi-clock-generator",
+      "id": "flowNormal",
+      "top": 200,
+      "left": -200,
+      "attrs": {
+        "frequency": "7.5"
+      }
+    },
+    {
+      "type": "wokwi-clock-generator",
+      "id": "flowHigh",
+      "top": 260,
+      "left": -200,
+      "attrs": {
+        "frequency": "75"
+      }
+    },
+    {
+      "type": "wokwi-slide-switch",
+      "id": "flowRate",
+      "top": 220,
+      "left": -80,
+      "attrs": {
+        "value": "0",
+        "bounce": "0"
+      }
+    },
+    {
+      "type": "wokwi-slide-switch",
+      "id": "flowEnable",
+      "top": 230,
+      "left": 70,
+      "attrs": {
+        "value": "1",
+        "bounce": "0"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "green",
+      "top": 10,
+      "left": 180,
+      "attrs": {
+        "color": "green"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "red",
+      "top": 100,
+      "left": 180,
+      "attrs": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "rg",
+      "top": 60,
+      "left": 180,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "rr",
+      "top": 150,
+      "left": 180,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "test",
+      "top": -80,
+      "left": 230,
+      "attrs": {
+        "color": "blue",
+        "label": "Self-test",
+        "bounce": "0"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "humidityLabel",
+      "top": -155,
+      "left": -200,
+      "attrs": {
+        "text": "Humidity (%)"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "levelLabel",
+      "top": -5,
+      "left": -200,
+      "attrs": {
+        "text": "Water level (mm)"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "contactLabel",
+      "top": -140,
+      "left": 90,
+      "attrs": {
+        "text": "Water contact: GND = wet"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "rateLabel",
+      "top": 185,
+      "left": -95,
+      "attrs": {
+        "text": "Flow rate: 1 / 10 L/min"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "enableLabel",
+      "top": 275,
+      "left": 65,
+      "attrs": {
+        "text": "Flow: ON / ZERO"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "esp:TX0",
+      "$serialMonitor:RX",
+      "",
+      []
+    ],
+    [
+      "esp:RX0",
+      "$serialMonitor:TX",
+      "",
+      []
+    ],
+    [
+      "humidity:VCC",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "humidity:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "humidity:SIG",
+      "esp:D34",
+      "green",
+      []
+    ],
+    [
+      "level:VCC",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "level:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "level:SIG",
+      "esp:D35",
+      "green",
+      []
+    ],
+    [
+      "contact:2",
+      "esp:D27",
+      "green",
+      []
+    ],
+    [
+      "contact:1",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "flowNormal:CLK",
+      "flowRate:1",
+      "blue",
+      []
+    ],
+    [
+      "flowHigh:CLK",
+      "flowRate:3",
+      "blue",
+      []
+    ],
+    [
+      "flowRate:2",
+      "flowEnable:1",
+      "blue",
+      []
+    ],
+    [
+      "flowEnable:3",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "flowEnable:2",
+      "esp:D25",
+      "blue",
+      []
+    ],
+    [
+      "esp:D18",
+      "green:A",
+      "green",
+      []
+    ],
+    [
+      "green:C",
+      "rg:1",
+      "black",
+      []
+    ],
+    [
+      "rg:2",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "esp:D19",
+      "red:A",
+      "red",
+      []
+    ],
+    [
+      "red:C",
+      "rr:1",
+      "black",
+      []
+    ],
+    [
+      "rr:2",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "test:1.l",
+      "esp:D26",
+      "green",
+      []
+    ],
+    [
+      "test:2.l",
+      "esp:GND.1",
+      "black",
+      []
+    ]
+  ],
+  "dependencies": {}
+}

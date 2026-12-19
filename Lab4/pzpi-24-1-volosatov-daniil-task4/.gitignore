@@ -1,0 +1,14 @@
+.pio/
+.platformio/
+.venv/
+.tools/
+.cache/
+build/
+dist/
+var/
+__pycache__/
+*.pyc
+*.pem.local
+*.key
+.env
+.env.*

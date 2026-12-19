@@ -1,0 +1,1 @@
+# Only libraries bundled with the ESP32 Arduino core are used.
