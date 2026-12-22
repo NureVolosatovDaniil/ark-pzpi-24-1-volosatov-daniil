@@ -1,3 +1,4 @@
+
 param([string]$BaseUrl='http://localhost:8080',[switch]$Backup,[switch]$Recover)
 $ErrorActionPreference='Stop'
 $origin = [Uri]$BaseUrl
@@ -43,7 +44,7 @@ function Add-Account {
 }
 function Submit-Reading {
     param($Device,[bool]$Leak,[string]$Event=[guid]::NewGuid().ToString(),[int]$Expected=201)
-    $body=@{eventIdentifier=$Event;measuredAt=[DateTimeOffset]::UtcNow.ToString('o');leakSignal=$Leak;humidity=40;waterLevel=0;flowRate=0}
+    $body=@{eventIdentifier=$Event;measuredAt=[DateTimeOffset]::UtcNow.AddSeconds(-5).ToString('o');leakSignal=$Leak;humidity=40;waterLevel=0;flowRate=0}
     $null=Send-Request POST "/api/v1/iot/devices/$($Device.Id)/readings" $null $body $Expected $Device.Key
     return $body
 }
@@ -86,6 +87,9 @@ $repair=Send-Request POST '/api/v1/repair-records' $technician.Actor @{workOrder
 $null=Send-Request POST "/api/v1/repair-records/$($repair.id)/verification" $dispatcher.Actor @{approved=$false}
 $repair=Send-Request POST '/api/v1/repair-records' $technician.Actor @{workOrderId=$work.id;description='Synthetic second repair'} 201
 $null=Send-Request POST "/api/v1/repair-records/$($repair.id)/verification" $dispatcher.Actor @{approved=$true} 409
+
+Start-Sleep -Seconds 10
+
 $null=Submit-Reading $devices[0] $false
 $null=Send-Request POST "/api/v1/repair-records/$($repair.id)/verification" $dispatcher.Actor @{approved=$true}
 $closed=Send-Request GET "/api/v1/incidents/$($incident.id)" $dispatcher.Actor
