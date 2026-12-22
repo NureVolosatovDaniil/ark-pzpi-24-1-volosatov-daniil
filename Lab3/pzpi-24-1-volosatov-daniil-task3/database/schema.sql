@@ -1,7 +1,16 @@
 BEGIN;
 DO $$ BEGIN
-    IF current_database() NOT IN ('leaktrack_lab3_db', 'leaktrack_lab3_test_db') THEN
+    IF current_database() NOT IN ('leaktrack_db', 'leaktrack_lab3_db', 'leaktrack_lab3_test_db') THEN
         RAISE EXCEPTION 'Use a dedicated LeakTrack database';
+    END IF;
+    PERFORM pg_advisory_xact_lock(184631722);
+    IF EXISTS (SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+               WHERE n.nspname='public')
+       OR EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+                  WHERE n.nspname='public')
+       OR EXISTS (SELECT 1 FROM pg_type t JOIN pg_namespace n ON n.oid=t.typnamespace
+                  WHERE n.nspname='public') THEN
+        RAISE EXCEPTION 'Initialization requires an empty public application schema';
     END IF;
 END $$;
 

@@ -1,0 +1,43 @@
+spring:
+  datasource:
+    url: ${LEAKTRACK_LAB3_DB_URL}
+    hikari:
+      maximum-pool-size: 3
+      minimum-idle: 0
+      connection-timeout: 10000
+      validation-timeout: 2000
+      idle-timeout: 60000
+      max-lifetime: 900000
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  sql:
+    init:
+      mode: never
+
+server:
+  address: 0.0.0.0
+  port: ${PORT:8080}
+  ssl:
+    enabled: false
+  # No provider-verified proxy address/header sanitization contract is assumed.
+  forward-headers-strategy: none
+  shutdown: graceful
+  tomcat:
+    threads:
+      max: 25
+      min-spare: 2
+  servlet:
+    session:
+      cookie:
+        secure: true
+        http-only: true
+        same-site: lax
+
+leaktrack:
+  backup:
+    ssl-mode: verify-full
+    ssl-root-cert: ${LEAKTRACK_BACKUP_SSL_ROOT_CERT:/etc/ssl/certs/ca-certificates.crt}
+    channel-binding: require
+    username: ${LEAKTRACK_ARCHIVE_DB_USERNAME:}
+    password: ${LEAKTRACK_ARCHIVE_DB_PASSWORD:}

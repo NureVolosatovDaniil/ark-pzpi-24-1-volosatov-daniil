@@ -36,6 +36,9 @@ leaktrack:
     enabled: ${LEAKTRACK_BACKUP_ENABLED:false}
     directory: ${LEAKTRACK_BACKUP_DIRECTORY:var/backups}
     ssl-mode: ${LEAKTRACK_BACKUP_SSL_MODE:prefer}
+    ssl-root-cert: ${LEAKTRACK_BACKUP_SSL_ROOT_CERT:}
+    channel-binding: ${LEAKTRACK_BACKUP_CHANNEL_BINDING:prefer}
+    process-timeout: ${LEAKTRACK_ARCHIVE_TIMEOUT:60s}
   recovery:
     enabled: ${LEAKTRACK_RECOVERY_ENABLED:false}
     url: ${LEAKTRACK_RECOVERY_DB_URL:}
