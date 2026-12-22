@@ -1,5 +1,10 @@
 param([string]$BaseUrl='http://localhost:8080',[switch]$Backup,[switch]$Recover)
 $ErrorActionPreference='Stop'
+$origin = [Uri]$BaseUrl
+if (-not $origin.IsAbsoluteUri -or $origin.UserInfo -or $origin.Query -or $origin.Fragment -or
+        ($origin.Scheme -ne 'https' -and -not ($origin.Scheme -eq 'http' -and $origin.IsLoopback))) {
+    throw 'Use an HTTPS origin; HTTP is permitted only for local loopback demonstrations.'
+}
 function Send-Request {
     param([string]$Method,[string]$Path,$Actor,$Body=$null,[int]$Expected=200,$DeviceKey=$null)
     $headers=@{}
